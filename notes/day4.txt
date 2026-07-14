@@ -1,0 +1,14 @@
+Day 4
+
+Added system prompt: yes
+Added clear chat button: yes
+Added loading message: yes
+Improved error handling: yes
+Frontend still works: yes
+Backend still works: yes
+
+Problems:
+none
+
+Fixes:
+n/a

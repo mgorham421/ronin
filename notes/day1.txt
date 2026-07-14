@@ -1,0 +1,14 @@
+Day 1
+
+Model installed:
+Ollama working: yes
+
+Tests
+- Tested local chat:yes
+- Tested API:yes
+
+Problems:
+none
+
+Fixes:
+n/a

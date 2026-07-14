@@ -1,0 +1,14 @@
+Day 3
+
+Created index.html: yes
+Created style.css: yes
+Created script.js: yes
+Frontend opened in browser: yes
+Frontend connected to backend: yes
+Bot replied on screen: yes
+
+Problems:
+none
+
+Fixes:
+n/a
