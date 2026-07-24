@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from ollama import chat
+from services.ollama_service import get_ollama_reply
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -214,12 +214,10 @@ def chat_with_ollama(
     )
 
     try:
-        response = chat(
+        assistant_reply = get_ollama_reply(
             model="llama3",
             messages=ollama_messages,
         )
-
-        assistant_reply = response["message"]["content"]
 
         user_record = models.Message(
             conversation_id=conversation.id,
@@ -256,7 +254,7 @@ def chat_with_ollama(
 def clear_conversation(
     conversation_id: int | None = None,
     database: Session = Depends(get_database),
-):
+    ):
     if conversation_id is None:
         return {
             "message": "No conversation was selected.",
