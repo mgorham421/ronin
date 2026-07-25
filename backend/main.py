@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from routes.chat import router as chat_router
 from routes.conversations import router as conversations_router
+from routes.memory import router as memory_router
 
 import models
 from database import Base, SessionLocal, engine
@@ -14,6 +15,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI()
 app.include_router(chat_router)
 app.include_router(conversations_router)
+app.include_router(memory_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -84,36 +86,4 @@ def read_root(database: Session = Depends(get_database)):
         "message": "R0N1N backend is running",
         "conversations": conversation_count,
         "saved_messages": message_count,
-    }
-
-
-
-
-@app.post("/clear")
-def clear_conversation(
-    conversation_id: int | None = None,
-    database: Session = Depends(get_database),
-):
-    if conversation_id is None:
-        return {
-            "message": "No conversation was selected.",
-        }
-
-    conversation = (
-        database.query(models.Conversation)
-        .filter(models.Conversation.id == conversation_id)
-        .first()
-    )
-
-    if conversation is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Conversation not found.",
-        )
-
-    database.delete(conversation)
-    database.commit()
-
-    return {
-        "message": "Conversation deleted.",
     }
