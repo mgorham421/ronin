@@ -4,6 +4,7 @@ from services.ollama_service import get_ollama_reply
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from routes.chat import router as chat_router
+from routes.conversations import router as conversations_router
 
 import models
 from database import Base, SessionLocal, engine
@@ -12,6 +13,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 app.include_router(chat_router)
+app.include_router(conversations_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -85,66 +87,6 @@ def read_root(database: Session = Depends(get_database)):
     }
 
 
-@app.get("/conversations")
-def get_conversations(database: Session = Depends(get_database)):
-    conversations = (
-        database.query(models.Conversation)
-        .order_by(models.Conversation.created_at.desc())
-        .all()
-    )
-
-    return [
-        {
-            "id": conversation.id,
-            "title": conversation.title,
-            "created_at": conversation.created_at,
-        }
-        for conversation in conversations
-    ]
-
-
-@app.get("/conversations/{conversation_id}")
-def get_conversation(
-    conversation_id: int,
-    database: Session = Depends(get_database),
-):
-    conversation = (
-        database.query(models.Conversation)
-        .filter(models.Conversation.id == conversation_id)
-        .first()
-    )
-
-    if conversation is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Conversation not found.",
-        )
-
-    return {
-        "id": conversation.id,
-        "title": conversation.title,
-        "created_at": conversation.created_at,
-        "messages": [
-            {
-                "id": message.id,
-                "role": message.role,
-                "content": message.content,
-                "created_at": message.created_at,
-            }
-            for message in conversation.messages
-        ],
-    }
-
-
-@app.post("/new_chat")
-def new_chat(database: Session = Depends(get_database)):
-    conversation = create_conversation(database)
-
-    return {
-        "id": conversation.id,
-        "title": conversation.title,
-        "message": "Started a new chat.",
-    }
 
 
 @app.post("/clear")
