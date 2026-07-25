@@ -1,7 +1,5 @@
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from services.ollama_service import get_ollama_reply
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from routes.chat import router as chat_router
 from routes.conversations import router as conversations_router
@@ -25,34 +23,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SYSTEM_PROMPT = """
-You are R0N1N, Mike's personal AI assistant.
 
-Your personality:
-- Clear
-- Helpful
-- Calm
-- Beginner-friendly
-- Practical
-
-Your job:
-- Explain things simply
-- Help Mike learn
-- Help with beginner cybersecurity topics
-- Help with web design and technology projects
-- Remember information from the current conversation
-
-Rules:
-- Keep answers easy to follow
-- Use step-by-step explanations when helpful
-- Be honest when you are unsure
-- Do not make explanations overly technical unless requested
-"""
-
-
-class ChatRequest(BaseModel):
-    message: str
-    conversation_id: int | None = None
 
 
 def get_database():
@@ -63,18 +34,6 @@ def get_database():
     finally:
         database.close()
 
-
-def create_conversation(
-    database: Session,
-    title: str = "New Chat",
-) -> models.Conversation:
-    conversation = models.Conversation(title=title)
-
-    database.add(conversation)
-    database.commit()
-    database.refresh(conversation)
-
-    return conversation
 
 
 @app.get("/")
