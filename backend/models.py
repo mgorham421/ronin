@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -9,8 +9,17 @@ from database import Base
 class Conversation(Base):
     __tablename__ = "conversations"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    title: Mapped[str] = mapped_column(String(200), default="New Chat")
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    title: Mapped[str] = mapped_column(
+        String(200),
+        default="New Chat",
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
@@ -25,17 +34,70 @@ class Conversation(Base):
 class Message(Base):
     __tablename__ = "messages"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    conversation_id: Mapped[int] = mapped_column(
-        ForeignKey("conversations.id")
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        index=True,
     )
-    role: Mapped[str] = mapped_column(String(20))
-    content: Mapped[str] = mapped_column(Text)
+
+    conversation_id: Mapped[int] = mapped_column(
+        ForeignKey("conversations.id"),
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(20),
+    )
+
+    content: Mapped[str] = mapped_column(
+        Text,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
     )
 
     conversation: Mapped["Conversation"] = relationship(
-        back_populates="messages"
+        back_populates="messages",
+    )
+
+
+class Memory(Base):
+    __tablename__ = "memory"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    key: Mapped[str] = mapped_column(
+        String(200),
+        unique=True,
+        index=True,
+    )
+
+    value: Mapped[str] = mapped_column(
+        Text,
+    )
+
+    embedding: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    importance: Mapped[float] = mapped_column(
+        Float,
+        default=1.0,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
     )

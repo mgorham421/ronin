@@ -1,10 +1,33 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+
+from services.memory_service import (
+    delete_memory,
+    get_memories,
+    get_memory,
+    save_memory,
+)
 
 import models
 from database import SessionLocal
 
 router = APIRouter()
+
+
+class MemoryCreate(BaseModel):
+    key: str
+    value: str
+
+
+class MemoryResponse(BaseModel):
+    id: int
+    key: str
+    value: str
+
+    model_config = {
+        "from_attributes": True,
+    }
 
 
 def get_database():
@@ -43,4 +66,61 @@ def clear_conversation(
 
     return {
         "message": "Conversation deleted.",
+    }
+
+@router.post("/memory", response_model=MemoryResponse, tags=["Memory"])
+def create_or_update_memory(
+    memory_data: MemoryCreate,
+    database: Session = Depends(get_database),
+):
+    return save_memory(
+        database=database,
+        key=memory_data.key,
+        value=memory_data.value,
+    )
+
+
+@router.get("/memory", response_model=list[MemoryResponse], tags=["Memory"])
+def list_memories(
+    database: Session = Depends(get_database),
+):
+    return get_memories(database)
+
+
+@router.get(
+    "/memory/{key}",
+    response_model=MemoryResponse,
+    tags=["Memory"],
+)
+def read_memory(
+    key: str,
+    database: Session = Depends(get_database),
+):
+    memory = get_memory(database, key)
+
+    if memory is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory not found.",
+        )
+
+    return memory
+
+
+@router.delete("/memory/{key}", tags=["Memory"])
+def remove_memory(
+    key: str,
+    database: Session = Depends(get_database),
+):
+    deleted = delete_memory(database, key)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory not found.",
+        )
+
+    return {
+        "message": "Memory deleted.",
+        "key": key,
     }

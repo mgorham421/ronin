@@ -5,15 +5,19 @@ from routes.chat import router as chat_router
 from routes.conversations import router as conversations_router
 from routes.memory import router as memory_router
 
+
 import models
 from database import Base, SessionLocal, engine
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+
+
 app.include_router(chat_router)
 app.include_router(conversations_router)
 app.include_router(memory_router)
+
 
 app.add_middleware(
     CORSMiddleware,
