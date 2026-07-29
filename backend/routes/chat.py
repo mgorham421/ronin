@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from services.memory_service import build_memory_context
+from services.memory_service import build_relevant_memory_context
 
 import models
 from database import SessionLocal
@@ -105,15 +105,20 @@ def chat_with_ollama(
         .all()
     )
 
-    memory_context = build_memory_context(database)
+    
+    memory_context = build_relevant_memory_context(
+        database=database,
+        query=user_message,
+    )
 
     memory_aware_prompt = f"""
 {SYSTEM_PROMPT}
 
-Long-term memories about Mike:
+Relevant long-term memories about Mike:
 {memory_context}
 
-Use these memories when they are relevant to Mike's question.
+Use these memories only if they help answer Mike's current question.
+If no relevant memories are provided, answer normally.
 Do not mention the memory database unless Mike asks about it.
 """
 
@@ -123,7 +128,6 @@ Do not mention the memory database unless Mike asks about it.
             "content": memory_aware_prompt,
         }
     ]
-
     for saved_message in saved_messages:
         ollama_messages.append(
             {
