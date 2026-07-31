@@ -1,16 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from datetime import datetime
 
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy.orm import Session
+
+import models
+from database import SessionLocal
 from services.memory_service import (
     delete_memory,
     get_memories,
     get_memory,
     save_memory,
 )
-
-import models
-from database import SessionLocal
 
 router = APIRouter()
 
@@ -24,6 +25,11 @@ class MemoryResponse(BaseModel):
     id: int
     key: str
     value: str
+    importance: float
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
     model_config = {
         "from_attributes": True,

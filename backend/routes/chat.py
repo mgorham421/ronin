@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from services.memory_service import build_relevant_memory_context
+from services.memory_analyzer import analyze_memory_candidate
+from services.memory_service import (
+    build_relevant_memory_context,
+    save_memory,
+)
 
 import models
 from database import SessionLocal
@@ -73,6 +77,20 @@ def chat_with_ollama(
             status_code=400,
             detail="Message cannot be empty.",
         )
+
+    try:
+        memory_candidate = analyze_memory_candidate(user_message)
+
+        if memory_candidate["should_save"]:
+            save_memory(
+                database=database,
+                key=memory_candidate["key"],
+                value=memory_candidate["value"],
+                importance=memory_candidate["importance"],
+            )
+
+    except Exception as memory_error:
+        print(f"Memory analyzer error: {memory_error}")
 
     conversation = None
 

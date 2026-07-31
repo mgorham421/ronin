@@ -40,6 +40,53 @@ def cosine_similarity(
 
     return dot_product / (magnitude_a * magnitude_b)
 
+def find_matching_memory(
+    database: Session,
+    key: str,
+    value: str,
+    minimum_similarity: float = 0.80,
+) -> models.Memory | None:
+    """
+    Find an existing memory that likely represents the same fact.
+
+    Exact keys are checked first. If the key differs, semantic similarity
+    is used to prevent duplicate memories such as:
+    favorite_food = steak
+    food_preference = steak
+    """
+
+    cleaned_key = key.strip()
+    cleaned_value = value.strip()
+
+    exact_memory = (
+        database.query(models.Memory)
+        .filter(models.Memory.key == cleaned_key)
+        .first()
+    )
+
+    if exact_memory:
+        return exact_memory
+
+    query_text = f"{cleaned_key}: {cleaned_value}"
+
+    matches = search_memories(
+        database=database,
+        query=query_text,
+        limit=1,
+        minimum_similarity=minimum_similarity,
+    )
+
+    if not matches:
+        return None
+
+    match_id = matches[0]["id"]
+
+    return (
+        database.query(models.Memory)
+        .filter(models.Memory.id == match_id)
+        .first()
+    )
+
 
 def save_memory(
     database: Session,
@@ -67,16 +114,30 @@ def save_memory(
     embedding = generate_embedding(embedding_text)
     embedding_json = json.dumps(embedding)
 
-    memory = (
-        database.query(models.Memory)
-        .filter(models.Memory.key == cleaned_key)
-        .first()
+    memory = find_matching_memory(
+        database=database,
+        key=cleaned_key,
+        value=cleaned_value,
     )
 
     if memory:
-        memory.value = cleaned_value
+        same_value = (
+            memory.value.strip().lower()
+            == cleaned_value.lower()
+        )
+
+        if same_value:
+            current_importance = memory.importance or 1.0
+            memory.importance = min(
+                current_importance + 0.5,
+                10.0,
+            )
+        else:
+            memory.value = cleaned_value
+            memory.importance = importance
+
         memory.embedding = embedding_json
-        memory.importance = importance
+
     else:
         memory = models.Memory(
             key=cleaned_key,
