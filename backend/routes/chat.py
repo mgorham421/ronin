@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from services.memory_analyzer import analyze_memory_candidate
+from services.document_service import search_document_chunks
 from services.memory_service import (
     build_relevant_memory_context,
     save_memory,
@@ -129,15 +130,36 @@ def chat_with_ollama(
         query=user_message,
     )
 
+    document_results = search_document_chunks(
+        database=database,
+        query=user_message,
+        limit=3,
+        min_similarity=0.50,
+    )
+
+    document_context = "\n\n".join(
+        f"[Source: {chunk.filename}, chunk {chunk.chunk_index}]\n{chunk.content}"
+        for chunk, score in document_results
+    )
+
+    if not document_context:
+        document_context = "No relevant document context found."
+
     memory_aware_prompt = f"""
 {SYSTEM_PROMPT}
 
 Relevant long-term memories about Mike:
 {memory_context}
 
-Use these memories only if they help answer Mike's current question.
-If no relevant memories are provided, answer normally.
-Do not mention the memory database unless Mike asks about it.
+Relevant information from uploaded documents:
+{document_context}
+
+Instructions:
+- Use long-term memories only if they help answer Mike's current question.
+- Use document information when it is relevant to the question.
+- Do not invent information that is not present in the document context.
+- If the answer depends on an uploaded document but the relevant information is not available, say so.
+- Do not mention the memory database unless Mike asks about it.
 """
 
     ollama_messages = [
