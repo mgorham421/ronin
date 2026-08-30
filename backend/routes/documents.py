@@ -2,7 +2,10 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from database import SessionLocal
-from services.document_service import save_document_text
+from services.document_service import (
+    delete_document_chunks,
+    save_document_text,
+)
 
 from io import BytesIO
 from pypdf import PdfReader
@@ -56,6 +59,11 @@ async def upload_document(
                 status_code=400,
                 detail="Only .txt and .pdf files are supported right now.",
             )
+
+        delete_document_chunks(
+            database=database,
+            filename=filename,
+        )
 
         saved_chunks = save_document_text(
             database=database,

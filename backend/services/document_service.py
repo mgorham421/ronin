@@ -157,3 +157,22 @@ def search_document_chunks(
     )
 
     return results[:limit]
+
+
+def delete_document_chunks(
+    database: Session,
+    filename: str,
+) -> int:
+    """
+    Delete all stored chunks for a document filename.
+    """
+
+    deleted_count = (
+        database.query(models.DocumentChunk)
+        .filter(models.DocumentChunk.filename == filename)
+        .delete(synchronize_session=False)
+    )
+
+    database.commit()
+
+    return deleted_count
