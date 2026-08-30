@@ -4,6 +4,8 @@ const chatBox = document.getElementById("chat-box");
 const messageInput = document.getElementById("message-input");
 const sendButton = document.getElementById("send-button");
 const clearButton = document.getElementById("clear-button");
+const uploadButton = document.getElementById("upload-button");
+const fileInput = document.getElementById("file-input");
 
 // These are optional until we confirm the exact IDs in index.html.
 const newChatButton =
@@ -321,6 +323,70 @@ async function clearChat() {
     messageInput.focus();
   }
 }
+
+async function uploadDocument(file) {
+  if (!file) {
+    return;
+  }
+
+  uploadButton.disabled = true;
+
+  const uploadingMessage = addMessage(
+    `Uploading ${file.name}...`,
+    "bot"
+  );
+
+  try {
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    const response = await fetch(
+      `${API_URL}/documents/upload`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+        "Could not upload the document."
+      );
+    }
+
+    uploadingMessage.textContent =
+      `${data.filename} uploaded successfully. ` +
+      `${data.chunks_saved} document chunk(s) indexed.`;
+
+  } catch (error) {
+    uploadingMessage.textContent =
+      `Upload error: ${error.message}`;
+
+    console.error(error);
+
+  } finally {
+    uploadButton.disabled = false;
+    fileInput.value = "";
+    messageInput.focus();
+  }
+}
+
+uploadButton.addEventListener(
+  "click",
+  () => fileInput.click()
+);
+
+fileInput.addEventListener(
+  "change",
+  () => {
+    const file = fileInput.files[0];
+    uploadDocument(file);
+  }
+);
 
 sendButton.addEventListener("click", sendMessage);
 clearButton.addEventListener("click", clearChat);
