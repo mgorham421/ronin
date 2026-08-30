@@ -4,6 +4,9 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from services.document_service import save_document_text
 
+from io import BytesIO
+from pypdf import PdfReader
+
 
 router = APIRouter(
     prefix="/documents",
@@ -26,17 +29,33 @@ async def upload_document(
     database: Session = Depends(get_database),
 ):
     filename = file.filename or ""
-
-    if not filename.lower().endswith(".txt"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only .txt files are supported right now.",
-        )
+    extension = filename.lower()
 
     try:
         raw_content = await file.read()
 
-        text = raw_content.decode("utf-8")
+        if extension.endswith(".txt"):
+            text = raw_content.decode("utf-8")
+
+        elif extension.endswith(".pdf"):
+            reader = PdfReader(BytesIO(raw_content))
+
+            text = "\n".join(
+                page.extract_text() or ""
+                for page in reader.pages
+            )
+
+            if not text.strip():
+                raise HTTPException(
+                    status_code=400,
+                    detail="No readable text was found in the PDF.",
+                )
+
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Only .txt and .pdf files are supported right now.",
+            )
 
         saved_chunks = save_document_text(
             database=database,
@@ -55,6 +74,9 @@ async def upload_document(
             status_code=400,
             detail="Unable to read the text file as UTF-8.",
         )
+
+    except HTTPException:
+        raise
 
     except Exception as error:
         database.rollback()
