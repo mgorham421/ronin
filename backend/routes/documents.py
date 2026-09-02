@@ -93,3 +93,37 @@ async def upload_document(
             status_code=500,
             detail=f"Unable to upload document: {error}",
         )
+
+@router.delete("/{filename}")
+def delete_document(
+    filename: str,
+    database: Session = Depends(get_database),
+):
+    try:
+        deleted_chunks = delete_document_chunks(
+            database=database,
+            filename=filename,
+        )
+
+        if deleted_chunks == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Document not found.",
+            )
+
+        return {
+            "filename": filename,
+            "chunks_deleted": deleted_chunks,
+            "message": "Document deleted successfully.",
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        database.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to delete document: {error}",
+            )
