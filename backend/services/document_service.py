@@ -1,5 +1,6 @@
 import json
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import models
@@ -176,3 +177,28 @@ def delete_document_chunks(
     database.commit()
 
     return deleted_count
+
+def list_documents(
+    database: Session,
+) -> list[dict]:
+    """
+    List indexed documents and their number of stored chunks.
+    """
+
+    documents = (
+        database.query(
+            models.DocumentChunk.filename,
+            func.count(models.DocumentChunk.filename).label("chunk_count"),
+        )
+        .group_by(models.DocumentChunk.filename)
+        .order_by(models.DocumentChunk.filename)
+        .all()
+    )
+
+    return [
+        {
+            "filename": filename,
+            "chunk_count": chunk_count,
+        }
+        for filename, chunk_count in documents
+    ]

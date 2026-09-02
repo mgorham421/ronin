@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from services.document_service import (
     delete_document_chunks,
+    list_documents,
     save_document_text,
 )
 
@@ -24,6 +25,18 @@ def get_database():
         yield database
     finally:
         database.close()
+
+
+@router.get("")
+def get_documents(
+    database: Session = Depends(get_database),
+):
+    documents = list_documents(database)
+
+    return {
+        "documents": documents,
+        "document_count": len(documents),
+}
 
 
 @router.post("/upload")
