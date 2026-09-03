@@ -7,6 +7,12 @@ const clearButton = document.getElementById("clear-button");
 const uploadButton = document.getElementById("upload-button");
 const fileInput = document.getElementById("file-input");
 
+const documentsList =
+  document.getElementById("documents-list");
+
+const refreshDocumentsButton =
+  document.getElementById("refresh-documents-button");
+
 // These are optional until we confirm the exact IDs in index.html.
 const newChatButton =
   document.getElementById("new-chat-button") ||
@@ -324,6 +330,116 @@ async function clearChat() {
   }
 }
 
+async function loadDocuments() {
+  documentsList.textContent = "Loading documents...";
+
+  try {
+    const response = await fetch(
+      `${API_URL}/documents`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+        "Could not load documents."
+      );
+    }
+
+    documentsList.innerHTML = "";
+
+    if (data.documents.length === 0) {
+      documentsList.textContent =
+        "No documents indexed.";
+      return;
+    }
+
+    data.documents.forEach((indexedDocument) => {
+      const documentItem =
+        document.createElement("div");
+
+      documentItem.classList.add("document-item");
+
+      const documentInfo =
+        document.createElement("span");
+
+      documentInfo.textContent =
+        `${indexedDocument.filename} ` +
+        `(${indexedDocument.chunk_count} chunks)`;
+
+      const deleteButton =
+        document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.classList.add(
+        "delete-document-button"
+      );
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener(
+        "click",
+        () => deleteDocument(indexedDocument.filename)
+      );
+
+      documentItem.appendChild(documentInfo);
+      documentItem.appendChild(deleteButton);
+      documentsList.appendChild(documentItem);
+    });
+
+  } catch (error) {
+    documentsList.textContent =
+      `Error: ${error.message}`;
+
+    console.error(error);
+  }
+}
+
+
+async function deleteDocument(filename) {
+  const confirmed = window.confirm(
+    `Delete ${filename} from R0N1N's memory?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${API_URL}/documents/${encodeURIComponent(filename)}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+        "Could not delete the document."
+      );
+    }
+
+    addMessage(
+      `${data.filename} deleted successfully. ` +
+      `${data.chunks_deleted} chunk(s) removed.`,
+      "bot"
+    );
+
+    await loadDocuments();
+
+  } catch (error) {
+    addMessage(
+      `Delete error: ${error.message}`,
+      "bot"
+    );
+
+    console.error(error);
+  }
+}
+
 async function uploadDocument(file) {
   if (!file) {
     return;
@@ -362,6 +478,8 @@ async function uploadDocument(file) {
       `${data.filename} uploaded successfully. ` +
       `${data.chunks_saved} document chunk(s) indexed.`;
 
+      await loadDocuments();
+
   } catch (error) {
     uploadingMessage.textContent =
       `Upload error: ${error.message}`;
@@ -374,6 +492,11 @@ async function uploadDocument(file) {
     messageInput.focus();
   }
 }
+
+refreshDocumentsButton.addEventListener(
+  "click",
+  loadDocuments
+);
 
 uploadButton.addEventListener(
   "click",
@@ -413,4 +536,5 @@ messageInput.addEventListener(
 
 showWelcomeMessage();
 loadConversations();
+loadDocuments();
 messageInput.focus();

@@ -88,3 +88,73 @@ h1 {
 #clear-button:hover {
   opacity: 0.9;
 }
+
+.documents-panel {
+  margin: 15px 0;
+  padding: 12px;
+  background: #0f172a;
+  border: 1px solid #374151;
+  border-radius: 10px;
+}
+
+.documents-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.documents-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+#documents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #d1d5db;
+}
+
+.document-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  background: #1f2937;
+  border-radius: 8px;
+}
+
+#refresh-documents-button,
+.delete-document-button,
+#upload-button {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+#refresh-documents-button {
+  background: #2563eb;
+}
+
+.delete-document-button {
+  background: #dc2626;
+}
+
+#upload-button {
+  background: #7c3aed;
+}
+
+#refresh-documents-button:hover,
+.delete-document-button:hover,
+#upload-button:hover {
+  opacity: 0.9;
+}
+
+.input-row {
+  flex-wrap: wrap;
+}
