@@ -1,34 +1,84 @@
-\# Changelog
+# Changelog
 
+All important changes to R0N1N are recorded here.
 
+## v0.6 — Document Memory
 
-All important changes to R0N1N will be recorded here.
+### Added
 
+- SQLite document chunk storage
+- TXT document uploads
+- PDF text extraction and uploads
+- Overlapping document chunking
+- Document embedding generation
+- Semantic document search
+- Document context in chat responses
+- Indexed document listing endpoint
+- Document deletion endpoint
+- Frontend indexed-document panel
+- Frontend document refresh and deletion controls
 
+### Verified
 
-\## v0.1.0 — In Development
+- TXT and PDF indexing
+- Semantic retrieval from uploaded documents
+- Document-aware answers using Llama 3
+- Indexed document chunk counts
+- Successful and missing-document deletion responses
+- Frontend upload, listing, refresh, and deletion workflow
 
+## v0.5 — Automatic Memory
 
+### Added
 
-\### Added
+- Automatic memory-candidate analysis
+- Automatic creation of useful memories
+- Existing-memory matching and updates
+- Importance increases for repeated facts
+- Duplicate-memory prevention
 
+## v0.4 — Semantic Memory
 
+### Added
 
-\- Ollama local AI integration
+- Nomic Embed Text integration
+- Memory embeddings
+- Cosine-similarity search
+- Importance-weighted memory ranking
+- Relevant long-term memory in chat prompts
+- Memory service tests
 
-\- Llama 3 model support
+## v0.3 — Long-Term Memory
 
-\- FastAPI backend
+### Added
 
-\- Browser-based chat interface
+- Long-term memory database model
+- Memory API routes
+- Conversation API routes
+- Refactored chat, memory, and Ollama services
+- Saved-conversation loading
+- New Chat support
 
-\- Custom system prompt
+## v0.2 — Persistent Conversations
 
-\- Temporary conversation memory
+### Added
 
-\- Clear Chat endpoint and button
+- SQLite database integration
+- Persistent conversations and messages
+- Automatic conversation titles
+- Conversation history retrieval
+- Conversation deletion
 
-\- Basic error handling
+## v0.1 — Initial Build
 
-\- Git version control
+### Added
 
+- Ollama local AI integration
+- Llama 3 model support
+- FastAPI backend
+- Browser-based chat interface
+- Custom system prompt
+- Temporary conversation memory
+- Clear Chat endpoint and button
+- Basic error handling
+- Git version control
